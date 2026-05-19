@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XOS Intelligent Instrument Panel Guide</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Space Grotesk & Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .tech-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        /* Personalización de barra de scroll */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .glowing-red {
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+        }
+        .glowing-amber {
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+        }
+        .glowing-blue {
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+        }
+        .glowing-green {
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- Header Principal -->
+    <header class="border-b border-slate-200 bg-white/90 backdrop-blur-md sticky top-0 z-50 px-4 py-4 md:px-8 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="h-10 w-10 rounded-lg bg-gradient-to-tr from-slate-900 to-slate-700 flex items-center justify-center shadow-md">
+                    
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-xl font-bold tech-font tracking-tight text-slate-900 flex items-center gap-2">
+                        XOS: Instrument Panel <span class="text-blue-600 text-[10px] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200 font-medium">CURSO DE CAPACITACIÓN</span>
+                    </h1>
+                    <p class="text-xs text-slate-500">Sistema Interactivo de Diagnóstico y Telemetría de Instrumentación</p>
+                </div>
+            </div>
+            
+            <!-- Buscador Avanzado -->
+            <div class="relative w-full md:w-80">
+                <input type="text" id="searchInput" placeholder="Buscar indicador (ej. LCC, APA, suspensión)..." 
+                       class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-800 focus:bg-white transition-all">
+                <div class="absolute right-3 top-2.5 text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor de la Aplicación -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Columna Izquierda: Filtros y Cuadrícula de Testigos -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+            
+            <!-- Selectores de Categorías -->
+            <div class="bg-white p-1.5 rounded-xl border border-slate-200 flex flex-wrap gap-1 shadow-sm">
+                <button onclick="filterCategory('all')" id="tab-all" class="tab-btn px-4 py-2 rounded-lg text-xs md:text-sm font-semibold transition-all bg-slate-900 text-white shadow-sm">
+                    Todos
+                </button>
+                <button onclick="filterCategory('xpilot')" id="tab-xpilot" class="tab-btn px-4 py-2 rounded-lg text-xs md:text-sm font-semibold transition-all text-slate-500 hover:text-slate-900 hover:bg-slate-100">
+                    XPILOT & ADAS
+                </button>
+                <button onclick="filterCategory('powertrain')" id="tab-powertrain" class="tab-btn px-4 py-2 rounded-lg text-xs md:text-sm font-semibold transition-all text-slate-500 hover:text-slate-900 hover:bg-slate-100">
+                    Propulsión & EV
+                </button>
+                <button onclick="filterCategory('chassis')" id="tab-chassis" class="tab-btn px-4 py-2 rounded-lg text-xs md:text-sm font-semibold transition-all text-slate-500 hover:text-slate-900 hover:bg-slate-100">
+                    Chasis Activo
+                </button>
+                <button onclick="filterCategory('safety')" id="tab-safety" class="tab-btn px-4 py-2 rounded-lg text-xs md:text-sm font-semibold transition-all text-slate-500 hover:text-slate-900 hover:bg-slate-100">
+                    Seguridad Crítica
+                </button>
+                <button onclick="filterCategory('lights')" id="tab-lights" class="tab-btn px-4 py-2 rounded-lg text-xs md:text-sm font-semibold transition-all text-slate-500 hover:text-slate-900 hover:bg-slate-100">
+                    Luces & Visión
+                </button>
+            </div>
+
+            <!-- Grilla de Tarjetas -->
+            <div id="indicatorGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto max-h-[calc(100vh-240px)] pr-1">
+                <!-- Inyectado mediante JS -->
+            </div>
+        </section>
+
+        <!-- Columna Derecha: Panel de Diagnóstico Detallado -->
+        <section class="lg:col-span-5 flex flex-col">
+            <div id="detailPanel" class="bg-white border border-slate-200 rounded-2xl p-6 sticky top-24 flex flex-col gap-6 h-[calc(100vh-140px)] overflow-y-auto shadow-sm">
+                <!-- Mensaje de bienvenida inicial -->
+                <div class="flex flex-col items-center justify-center text-center h-full text-slate-400 py-12">
+                    <div class="h-16 w-16 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center mb-4">
+                        <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 .364l-.707 .707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                    </div>
+                    <p class="tech-font font-semibold text-slate-700">Explorador de Instrumentación XOS</p>
+                    <p class="text-xs px-6 mt-1 text-slate-400">Selecciona cualquier testigo del panel izquierdo para ver el análisis de ingeniería del manual oficial de taller.</p>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+
+    <!-- Footer Corporativo -->
+    <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-400 shadow-inner">
+        <div class="max-w-7xl mx-auto px-4">
+            &copy; 2026 Material Oficial de Formación Técnica • Especialidad XOS Instrument Control Panel.
+        </div>
+    </footer>
+
+    <!-- Base de Datos e Inyección Dinámica -->
+    <script>
+        // Mapeo exhaustivo de testigos de XPENG en base a las capturas aportadas
+        const indicators = [
+            // --- CAPTURA 140515 ---
+            {
+                id: "speed_limit_80",
+                name: "Speed limit on the speed limit sign",
+                nameEs: "Límite de velocidad detectado",
+                category: "xpilot",
+                severity: "low",
+                color: "red",
+                description: "Muestra el límite máximo de velocidad legal de la vía actual reconocido por los sistemas ADAS.",
+                howItWorks: "Combina la visión computacional de la cámara trifocal del parabrisas (TSR) con los metadatos de límites dinámicos almacenados en los mapas de alta definición del sistema de navegación.",
+                actionProtocol: "Informativo. Si se circula con control de crucero activo, el sistema sugerirá adaptar la velocidad de crucero pulsando el selector del volante.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12"><circle cx="50" cy="50" r="38" stroke="#ef4444" stroke-width="7" fill="none"/><text x="50" y="60" font-size="28" font-weight="bold" fill="#0f172a" text-anchor="middle" font-family="'Space Grotesk', sans-serif">80</text></svg>`
+            },
+            {
+                id: "suspension_adjustment_fault",
+                name: "Air suspension soft and hard adjustment fault",
+                nameEs: "Fallo de ajuste de rigidez de suspensión",
+                category: "chassis",
+                severity: "medium",
+                color: "amber",
+                description: "Aviso de anomalía mecánica o eléctrica en la válvula de control continuo de la amortiguación (CDC).",
+                howItWorks: "Las electroválvulas proporcionales de cada amortiguador neumático regulan el flujo de aceite para alternar entre dureza suave (confort) y rígida (sport). Un fallo eléctrico o pérdida de estanqueidad desactiva esta adaptación en milisegundos.",
+                actionProtocol: "El calculador de chasis congela los amortiguadores en una posición intermedia por seguridad. Reduzca la velocidad en zonas bacheadas y curvas pronunciadas. Requiere lectura de códigos DTC.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-amber-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="44" y="24" width="12" height="52" rx="3"/><circle cx="50" cy="50" r="10" fill="#f59e0b"/><line x1="50" y1="12" x2="50" y2="24"/><line x1="50" y1="76" x2="50" y2="88"/><line x1="38" y1="36" x2="44" y2="36"/><line x1="56" y1="36" x2="62" y2="36"/><line x1="38" y1="64" x2="44" y2="64"/><line x1="56" y1="64" x2="62" y2="64"/></svg>`
+            },
+            {
+                id: "low_washer_fluid",
+                name: "Low washer fluid level indicator",
+                nameEs: "Nivel de líquido limpiaparabrisas bajo",
+                category: "safety",
+                severity: "low",
+                color: "amber",
+                description: "Indica que el líquido en el depósito de los limpiaparabrisas ha bajado de la cota óptima de funcionamiento.",
+                howItWorks: "Un interruptor de flotador resistivo en el contenedor de fluidos envía una señal de masa al BCM cuando el volumen es menor al 15% de su capacidad total.",
+                actionProtocol: "Rellenar el depósito con líquido limpiaparabrisas a la mayor brevedad. Un cristal sucio puede obstruir las cámaras ADAS ubicadas detrás del retrovisor interno.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-amber-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 70 C 20 40, 35 30, 50 30 C 65 30, 80 40, 80 70 Z"/><line x1="20" y1="70" x2="80" y2="70" stroke-dasharray="4 4"/><path d="M50 30 V 16 M50 20 C 45 15, 40 25, 40 25 M50 20 C 55 15, 60 25, 60 25"/></svg>`
+            },
+            {
+                id: "susp_partial_fault",
+                name: "Partial function fault of air suspension",
+                nameEs: "Fallo parcial de suspensión neumática",
+                category: "chassis",
+                severity: "medium",
+                color: "amber",
+                description: "La gestión neumática inteligente tiene deshabilitada temporalmente la elevación/bajada activa.",
+                howItWorks: "El compresor de aire de bucle cerrado puede haber alcanzado una temperatura límite por sobreuso, o existe una discrepancia menor en los sensores ópticos de altura de los brazos.",
+                actionProtocol: "Evite transitar por terrenos muy accidentados. El coche mantendrá la altura estándar de viaje pero no se autonivelará a altas velocidades.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-amber-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 50 h60 M24 50 v8 h52 v-8 M32 58 a8 8 0 1 0 16 0 M60 58 a8 8 0 1 0 16 0"/><path d="M50 14 v22 M42 22 l8-8 8 8 M42 28 l8 8 8-8"/></svg>`
+            },
+            {
+                id: "susp_serious_fault",
+                name: "Serious fault of air suspension",
+                nameEs: "Fallo GRAVE de suspensión neumática",
+                category: "chassis",
+                severity: "critical",
+                color: "red",
+                description: "Rotura de fuelle, fallo total de la electroválvula de alivio o pérdida total de presión.",
+                howItWorks: "Pérdida súbita del gas en una de las balonas neumáticas. El chasis desciende hasta tocar físicamente los topes de poliuretano del amortiguador, desestabilizando el peso dinámico.",
+                actionProtocol: "Peligro inmediato de conducción. Detenga el coche a un lado del camino. No ruede con el chasis bajo ya que los neumáticos podrían rozar con las tolvas plásticas.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-red-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 50 h60 M24 50 v8 h52 v-8 M32 58 a8 8 0 1 0 16 0 M60 58 a8 8 0 1 0 16 0"/><path d="M50 12 v26 M42 18 l8-8 8 8 M42 32 l8 8 8-8"/><circle cx="50" cy="24" r="14" stroke-dasharray="3 3"/></svg>`
+            },
+            {
+                id: "battery_fault",
+                name: "Battery fault",
+                nameEs: "Fallo del sistema de batería de baja tensión (12V)",
+                category: "powertrain",
+                severity: "critical",
+                color: "red",
+                description: "Señal de alerta crítica de que la red de suministro de baja tensión auxiliar no está recibiendo carga.",
+                howItWorks: "El convertidor DC/DC del vehículo eléctrico (encargado de transformar la tensión de tracción al estándar de 12V para alimentar actuadores, luces y pantallas) ha fallado.",
+                actionProtocol: "Detenga el vehículo en un área segura. Al descargarse por completo la batería auxiliar, el coche perderá la dirección asistida, frenado electrohidráulico y pantallas.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-red-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="32" width="64" height="42" rx="6"/><rect x="30" y="20" width="12" height="12" fill="#ef4444"/><rect x="58" y="20" width="12" height="12" fill="#ef4444"/><text x="36" y="58" font-size="20" font-weight="bold" stroke="none" fill="#ef4444" text-anchor="middle">-</text><text x="64" y="58" font-size="20" font-weight="bold" stroke="none" fill="#ef4444" text-anchor="middle">+</text></svg>`
+            },
+            {
+                id: "coolant_high_temp",
+                name: "Coolant temperature too high",
+                nameEs: "Temperatura del refrigerante excesiva",
+                category: "powertrain",
+                severity: "critical",
+                color: "red",
+                description: "El fluido térmico superó los rangos de tolerancia en el bloque de refrigeración de baterías o inversores de potencia.",
+                howItWorks: "Un circuito cerrado con bomba de agua eléctrica regula la temperatura del inversor SiC y del motor térmico. Si hay presencia de aire, bomba inoperante o radiador sucio, se supera el umbral crítico de 95ºC.",
+                actionProtocol: "Reduzca inmediatamente la velocidad y estaciónese. Espere a que descienda la temperatura. No realice cargas rápidas en CC.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-red-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 18 v48 M42 46 h16 M44 34 h12 M44 24 h12"/><circle cx="50" cy="68" r="10" fill="#ef4444"/><path d="M25 80 Q 50 72 75 80" stroke-width="3"/></svg>`
+            },
+            {
+                id: "powertrain_fault",
+                name: "Powertrain fault",
+                nameEs: "Fallo en el tren de potencia (Motor / Inversor)",
+                category: "powertrain",
+                severity: "critical",
+                color: "red",
+                description: "Avería crítica detectada en el motor síncrono magnético posterior/delantero o en la gestión del inversor.",
+                howItWorks: "Los sensores de fase eléctrica o el resolver mecánico de posición angular del motor informan al VCU de un desvío de fase o cortocircuito de corriente alterna.",
+                actionProtocol: "El coche puede perder la tracción por completo en segundos. Estaciónese con seguridad. Solicite asistencia técnica con plataforma de arrastre.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-red-500" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 42 h20 l5-12 h16 l4 12 h14 v24 h-54 Z"/><circle cx="34" cy="54" r="7" stroke-width="3"/><circle cx="66" cy="54" r="7" stroke-width="3"/></svg>`
+            },
+
+            // --- CAPTURA 140505 ---
+            {
+                id: "low_beam",
+                name: "Low beam on",
+                nameEs: "Luz de cruce encendida",
+                category: "lights",
+                severity: "low",
+                color: "green",
+                description: "Luz delantera nocturna activa (baja intensidad de iluminación LED).",
+                howItWorks: "Gobernado mecánicamente por el comando satélite o automatizado a través del fotosensor crepuscular del parabrisas.",
+                actionProtocol: "Informativo. Verifique que no deslumbre si circula en zonas urbanas con alumbrado óptimo.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-emerald-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M25 30 C 40 30, 58 38, 58 50 C 58 62, 40 70, 25 70 Z"/><line x1="68" y1="36" x2="82" y2="40"/><line x1="68" y1="50" x2="82" y2="50"/><line x1="68" y1="64" x2="82" y2="60"/></svg>`
+            },
+            {
+                id: "rear_fog",
+                name: "Rear fog light on",
+                nameEs: "Antiniebla trasero encendido",
+                category: "lights",
+                severity: "low",
+                color: "amber",
+                description: "Faro trasero de espectro denso encendido para condiciones de visibilidad reducida.",
+                howItWorks: "Ilumina un bloque LED de color rojo de alta intensidad para atravesar la niebla espesa o lluvia torrencial.",
+                actionProtocol: "Desconecte el testigo cuando cese la niebla para evitar deslumbramiento a los conductores precedentes.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-amber-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M75 30 C 60 30, 42 38, 42 50 C 42 62, 60 70, 75 70 Z"/><line x1="18" y1="36" x2="32" y2="40"/><line x1="18" y1="50" x2="32" y2="50"/><line x1="18" y1="64" x2="32" y2="60"/><path d="M25 30 Q 20 50 25 70" stroke-dasharray="2 2"/></svg>`
+            },
+            {
+                id: "ready_state",
+                name: "High-voltage system ready",
+                nameEs: "Estado READY (Vehículo Listo)",
+                category: "powertrain",
+                severity: "low",
+                color: "green",
+                description: "La línea de tracción de alta tensión está acoplada y lista para iniciar marcha.",
+                howItWorks: "Tras el arranque, los contactores de bypass de la batería cierran la red tras un chequeo positivo de aislamiento a tierra. El coche no emite ruido, pero está encendido.",
+                actionProtocol: "Informativo. Conducir de manera habitual. El motor entregará potencia inmediata.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12"><rect x="10" y="32" width="80" height="36" rx="6" stroke="#10b981" stroke-width="4" fill="none"/><text x="50" y="55" font-size="14" font-weight="bold" fill="#10b981" text-anchor="middle" font-family="'Space Grotesk', sans-serif">READY</text></svg>`
+            },
+            {
+                id: "clearance_light",
+                name: "Clearance light on",
+                nameEs: "Luces de posición (Clearance) activas",
+                category: "lights",
+                severity: "low",
+                color: "green",
+                description: "Las luces LED perimetrales o de gálibo del vehículo están encendidas.",
+                howItWorks: "Iluminación de presencia estática baja requerida por normativa para mejorar la visibilidad de la anchura del vehículo.",
+                actionProtocol: "Informativo. Generalmente se iluminan automáticamente al abrir el vehículo.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-emerald-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M38 50 C 38 40, 26 34, 16 34 C 16 34, 16 66, 16 66 C 26 66, 38 60, 38 50 Z"/><path d="M62 50 C 62 40, 74 34, 84 34 C 84 34, 84 66, 84 66 C 74 66, 62 60, 62 50 Z"/><line x1="28" y1="28" x2="22" y2="20"/><line x1="44" y1="42" x2="56" y2="42"/><line x1="28" y1="72" x2="22" y2="80"/><line x1="72" y1="28" x2="78" y2="20"/><line x1="72" y1="72" x2="78" y2="80"/></svg>`
+            },
+            {
+                id: "auto_headlight_control",
+                name: "Auto-sensing headlight control is enabled",
+                nameEs: "Faro auto-sensible encendido (Modo AUTO)",
+                category: "lights",
+                severity: "low",
+                color: "green",
+                description: "Las luces de cruce están bajo el control dinámico del sensor fotoeléctrico.",
+                howItWorks: "Mide los luxes exteriores y adapta la intensidad. Si detecta un túnel o entrada a parking, activa el haz principal instantáneamente.",
+                actionProtocol: "Informativo. Ideal para evitar olvidos de encendido en pasos subterráneos.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-emerald-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 30 C 37 30, 55 38, 55 50 C 55 62, 37 70, 22 70 Z"/><line x1="62" y1="36" x2="72" y2="40"/><line x1="62" y1="50" x2="72" y2="50"/><line x1="62" y1="64" x2="72" y2="60"/><circle cx="82" cy="50" r="10" stroke-width="3"/><text x="82" y="54" font-size="11" font-weight="bold" fill="#10b981" stroke="none" text-anchor="middle">A</text></svg>`
+            },
+            {
+                id: "charging_cable_connected",
+                name: "Charging cable connected",
+                nameEs: "Manguera de carga acoplada",
+                category: "powertrain",
+                severity: "low",
+                color: "red",
+                description: "El conector de carga está físicamente retenido y bloqueado en el socket exterior del coche.",
+                howItWorks: "El sensor detecta la presencia del pin piloto (CP/PP). El actuador electromecánico del puerto de carga desciende un pasador para evitar desconexiones accidentales.",
+                actionProtocol: "El calculador bloquea el engranamiento del modo Drive (D) para evitar daños en la infraestructura de carga de la estación.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-red-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M55 45 h-16 c-4 0 -7 3 -7 7 v10 c0 4 3 7 7 7 h16 M55 38 v24"/><line x1="55" y1="44" x2="72" y2="44"/><line x1="55" y1="56" x2="72" y2="56"/><path d="M32 57 c-10 0 -12-10-22-10" stroke-width="3"/></svg>`
+            },
+            {
+                id: "timed_charging",
+                name: "Timed charging ON",
+                nameEs: "Carga programada (Temporizador activa)",
+                category: "powertrain",
+                severity: "low",
+                color: "green",
+                description: "El coche tiene configurada una ventana de horario de carga preferente (ej. tarifas valle nocturnas).",
+                howItWorks: "Al conectar el cargador, la carga real no comenzará de inmediato; el procesador interno postergará el acoplamiento de carga hasta el horario programado.",
+                actionProtocol: "Informativo. Si requiere carga instantánea, pulse 'Iniciar carga ahora' en la App móvil o en la consola central.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-emerald-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="32"/><path d="M50 25 v25 h15"/><rect x="68" y="58" width="18" height="12" rx="2" fill="#10b981"/><line x1="72" y1="70" x2="72" y2="74"/><line x1="82" y1="70" x2="82" y2="74"/></svg>`
+            },
+            {
+                id: "steering_fault",
+                name: "Steering system fault",
+                nameEs: "Fallo en la dirección asistida electrónica (EPS)",
+                category: "chassis",
+                severity: "critical",
+                color: "amber",
+                description: "Fallo o pérdida temporal de asistencia por par en el motor de la columna de dirección.",
+                howItWorks: "El sensor de torque de la columna detecta lecturas incoherentes o hay caída en la red del motor sin escobillas montado en cremallera (R-EPS).",
+                actionProtocol: "Precaución extrema: la dirección se volverá sumamente rígida y pesada de un momento a otro. Reduzca velocidad y estaciónese.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-amber-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="44" cy="50" r="30"/><circle cx="44" cy="50" r="8"/><path d="M44 20 v22 M44 58 v12 M18 40 l18 7 M70 40 l-18 7"/><text x="84" y="62" font-size="34" font-weight="bold" stroke="none" fill="#f59e0b" text-anchor="middle">!</text></svg>`
+            },
+
+            // --- CAPTURA 130003 ---
+            {
+                id: "srs_fault",
+                name: "SRS fault",
+                nameEs: "Fallo del sistema Airbag / SRS",
+                category: "safety",
+                severity: "critical",
+                color: "red",
+                description: "Alerta de que la unidad electrónica SRS ha detectado resistencia o fallo en algún disparador pirotécnico.",
+                howItWorks: "Monitorea los detonadores de los airbags laterales, frontales, de cortina y de rodillas. Si detecta descalibración de algún sensor de impacto g, bloquea el despliegue automático.",
+                actionProtocol: "En caso de colisión, los airbags podrían NO desplegarse. Requiere diagnóstico y reinicio del módulo SRS mediante escáner.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-red-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="42" cy="30" r="10"/><path d="M22 74 c0-15 10-24 20-24 h8 c6 0 12 5 12 12 v12"/><circle cx="70" cy="52" r="15" stroke-dasharray="3 3"/><path d="M20 74 h56"/></svg>`
+            },
+            {
+                id: "seatbelt_unfastened",
+                name: "Driver's seat belt is not fastened",
+                nameEs: "Cinturón de seguridad no abrochado (Fila con aviso)",
+                category: "safety",
+                severity: "medium",
+                color: "red",
+                description: "Alerta sonora y visual de que algún ocupante de la cabina viaja sin abrocharse el cinturón.",
+                howItWorks: "Usa sensores SBR (malla capacitiva de peso) en el asiento que detecta ocupación mayor a 15 kg y sensores tipo switch en la hebilla.",
+                actionProtocol: "Solicite a todos los pasajeros abrocharse sus cinturones para desactivar las alertas acústicas de cabina.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-red-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="42" cy="30" r="9"/><path d="M24 74 c0-15 10-24 20-24 h8 c6 0 10 5 10 12 v12"/><path d="M30 45 l30 25" stroke-width="6"/><path d="M18 74 h52"/><text x="80" y="74" font-size="18" font-weight="bold" stroke="none" fill="#ef4444" text-anchor="middle">R</text></svg>`
+            },
+
+            // --- CAPTURA 125954 ---
+            {
+                id: "high_beam",
+                name: "High beam on",
+                nameEs: "Luz de carretera (Alta) encendida",
+                category: "lights",
+                severity: "low",
+                color: "blue",
+                description: "Faros de carretera de largo alcance activados manualmente o por comando automático.",
+                howItWorks: "Alimentación de máxima potencia a los proyectores LED para alumbrado lejano (sin barrera de dispersión).",
+                actionProtocol: "Desconecte el testigo manualmente si se aproximan vehículos de frente para evitar deslumbramientos peligrosos.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-blue-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M25 30 C 40 30, 58 38, 58 50 C 58 62, 40 70, 25 70 Z"/><line x1="68" y1="34" x2="88" y2="34"/><line x1="68" y1="45" x2="88" y2="45"/><line x1="68" y1="56" x2="88" y2="56"/><line x1="68" y1="66" x2="88" y2="66"/></svg>`
+            },
+            {
+                id: "intelligent_high_beam_on",
+                name: "Intelligent high beam on",
+                nameEs: "Luz de carretera inteligente (IHB) activa",
+                category: "lights",
+                severity: "low",
+                color: "blue",
+                description: "La gestión adaptativa de luces altas (IHB) está monitoreando el tráfico nocturno.",
+                howItWorks: "La cámara inteligente ADAS identifica las luces rojas traseras de coches precedentes y luces blancas de coches frontales para enmascarar o apagar las luces altas automáticamente.",
+                actionProtocol: "Informativo. Confort óptimo nocturno sin intervención del usuario.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-blue-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M25 30 C 40 30, 58 38, 58 50 C 58 62, 40 70, 25 70 Z"/><line x1="68" y1="34" x2="84" y2="34"/><line x1="68" y1="45" x2="84" y2="45"/><line x1="68" y1="56" x2="84" y2="56"/><text x="50" y="86" font-size="12" font-weight="bold" fill="#3b82f6" stroke="none" text-anchor="middle" font-family="'Space Grotesk', sans-serif">AUTO</text></svg>`
+            },
+            {
+                id: "intelligent_high_beam_fault",
+                name: "Intelligent high beam fault",
+                nameEs: "Fallo en asistente de luz de carretera inteligente",
+                category: "lights",
+                severity: "medium",
+                color: "amber",
+                description: "Anomalía en la conmutación adaptativa automática de luces altas nocturnas.",
+                howItWorks: "Un fallo en el sensor de luxes del parabrisas o descalibración de la cámara del retrovisor inhabilita el software de reconocimiento de faros contrarios.",
+                actionProtocol: "El sistema bloquea la conmutación automática. Deberá operar manualmente las luces altas/bajas para no deslumbrar.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-amber-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M25 30 C 40 30, 58 38, 58 50 C 58 62, 40 70, 25 70 Z"/><line x1="68" y1="34" x2="84" y2="34"/><line x1="68" y1="45" x2="84" y2="45"/><line x1="68" y1="56" x2="84" y2="56"/><text x="50" y="86" font-size="12" font-weight="bold" fill="#f59e0b" stroke="none" text-anchor="middle" font-family="'Space Grotesk', sans-serif">AUTO</text></svg>`
+            },
+
+            // --- CAPTURA 140612 & 140604 (XPILOT / ADAS) ---
+            {
+                id: "lcc_active",
+                name: "LCC activated",
+                nameEs: "LCC Activo (Control de Centrado de Carril)",
+                category: "xpilot",
+                severity: "low",
+                color: "blue",
+                description: "Asistencia de centrado en carril activo que controla de forma autónoma la columna de dirección.",
+                howItWorks: "Las cámaras binoculares frontales escanean las líneas de pintura vial y estiman la trayectoria predictiva central mandando órdenes de torque al EPS.",
+                actionProtocol: "Mantenga las manos sobre el aro del volante en todo momento. Sensores capacitivos HOD validan que el conductor permanezca atento.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-blue-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="45" r="28"/><circle cx="50" cy="45" r="8"/><path d="M50 17 v20 M50 53 v10 M25 37 l17 6 M75 37 l-17 6"/><text x="50" y="90" font-size="12" font-weight="bold" fill="#3b82f6" stroke="none" text-anchor="middle" font-family="'Space Grotesk', sans-serif">LCC</text></svg>`
+            },
+            {
+                id: "apa_activated",
+                name: "APA activated",
+                nameEs: "APA Activo (Asistente de Aparcamiento Automático)",
+                category: "xpilot",
+                severity: "low",
+                color: "blue",
+                description: "El asistente de estacionamiento inteligente ha tomado el control dinámico del vehículo.",
+                howItWorks: "Usa 12 sensores de ultrasonido y cámaras de entorno 360º para coordinar el frenado, dirección e inversión de marcha sin asistencia del piloto.",
+                actionProtocol: "Monitoree visualmente los espejos e inmediaciones. Tenga el pie listo en el pedal de freno por prevención.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-blue-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="45" r="28"/><path d="M50 17 v20 M50 53 v10 M25 37 l17 6 M75 37 l-17 6"/><circle cx="50" cy="45" r="10" fill="#3b82f6"/><text x="50" y="51" font-size="11" font-weight="bold" fill="#fff" stroke="none" text-anchor="middle">P</text><text x="50" y="90" font-size="12" font-weight="bold" fill="#3b82f6" stroke="none" text-anchor="middle" font-family="'Space Grotesk', sans-serif">APA</text></svg>`
+            },
+            {
+                id: "acc_activated",
+                name: "ACC activated",
+                nameEs: "ACC Activo (Control de Crucero Adaptativo)",
+                category: "xpilot",
+                severity: "low",
+                color: "blue",
+                description: "La velocidad y la distancia de seguridad con el coche líder son gestionadas de forma adaptativa.",
+                howItWorks: "Usa un radar de ondas milimétricas en el parachoques delantero para medir el desfase de distancia y aplicar microfrenadas por medio del calculador ESP.",
+                actionProtocol: "Informativo. Puede regular la velocidad máxima objetivo o distancia deseada con el selector del volante.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-blue-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="40" r="25"/><text x="50" y="47" font-size="18" font-weight="bold" fill="#3b82f6" stroke="none" text-anchor="middle" font-family="'Space Grotesk', sans-serif">80</text><text x="50" y="84" font-size="12" font-weight="bold" fill="#3b82f6" stroke="none" text-anchor="middle" font-family="'Space Grotesk', sans-serif">MAX</text></svg>`
+            },
+
+            // --- CAPTURA 140555 (SISTEMAS COMPLEJOS / ADAS) ---
+            {
+                id: "fcw_off",
+                name: "FCW OFF",
+                nameEs: "Frenado / Alerta de Colisión Frontal Desactivado",
+                category: "xpilot",
+                severity: "medium",
+                color: "amber",
+                description: "La advertencia temprana de colisión por alcance delantero se encuentra apagada.",
+                howItWorks: "Desactiva los cálculos predictivos del procesador ADAS que evalúa la velocidad de cierre relativa con objetos estáticos o móviles.",
+                actionProtocol: "Se recomienda reactivar la alerta de seguridad activa FCW en la configuración de la pantalla central.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-amber-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 45 l15-5 l5 10 h15 M85 45 l-15-5 l-5 10 h-15"/><path d="M50 15 l3 7 l7 3 l-7 3 l-3 7 l-3-7 l-7-3 l7-3 Z" fill="#f59e0b"/><text x="50" y="75" font-size="11" font-weight="bold" fill="#f59e0b" stroke="none" text-anchor="middle" font-family="'Space Grotesk', sans-serif">FCW OFF</text><path d="M60 90 h-20 M45 85 l-5 5 l5 5"/></svg>`
+            },
+            {
+                id: "too_many_indicators",
+                name: "Too many indicators are lit at the same time",
+                nameEs: "Saturación / Exceso de alertas activas en pantalla",
+                category: "safety",
+                severity: "medium",
+                color: "red",
+                description: "Testigo preventivo que informa que no queda espacio libre de visualización en el cluster de instrumentos.",
+                howItWorks: "El software de diseño del cluster limita la sobreexposición de iconos para evitar la distracción cognitiva del conductor si coinciden múltiples alertas en el bus de datos CAN.",
+                actionProtocol: "Estaciónese. Revise la lista de códigos de aviso en el menú de mantenimiento de la pantalla central multimedia de infoentretenimiento.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-red-500" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="50,15 12,82 88,82"/><line x1="50" y1="40" x2="50" y2="62" stroke-width="6.5"/><circle cx="50" cy="74" r="5" fill="#ef4444" stroke="none"/></svg>`
+            },
+            {
+                id: "xpilot_system_fault",
+                name: "Driver assistance system fault",
+                nameEs: "Fallo general en sistema de asistencia XPILOT",
+                category: "xpilot",
+                severity: "critical",
+                color: "amber",
+                description: "La ECU de conducción autónoma (XPU) reporta un error grave en tiempo real de procesamiento.",
+                howItWorks: "El supercalculador SoC de inteligencia artificial (NVIDIA Orin-X) ha tenido una anomalía de alimentación, error de software o un sensor crítico (LiDAR o radar) está totalmente inoperativo.",
+                actionProtocol: "El conductor debe reasumir el control completo e inmediato del guiado. Limpie los sensores delanteros si hay presencia de lodo o hielo.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-amber-500" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="45" r="30"/><circle cx="50" cy="45" r="14" stroke-dasharray="3 3"/><text x="50" y="90" font-size="12" font-weight="bold" fill="#f59e0b" stroke="none" text-anchor="middle" font-family="'Space Grotesk', sans-serif">XPILOT</text></svg>`
+            },
+            {
+                id: "rear_steering_hardware_fault",
+                name: "Rear wheel steering hardware fault",
+                nameEs: "Fallo físico de dirección activa del eje trasero",
+                category: "chassis",
+                severity: "critical",
+                color: "red",
+                description: "Avería crítica en el actuador del motor eléctrico del eje trasero de giro.",
+                howItWorks: "XPENG equipa dirección trasera que vira hasta 5 grados. Un atasco físico, fallo del husillo de bolas o pérdida de retroalimentación de corriente del motor del eje bloquea el eje trasero de forma inestable.",
+                actionProtocol: "PELIGRO. El coche puede perder la trazada idónea en cambios de carril rápidos o curvas cerradas. Requiere traslado en plataforma.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-red-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="35" y="20" width="30" height="60" rx="8"/><rect x="23" y="28" width="10" height="18" rx="2" fill="#ef4444" stroke="none"/><rect x="67" y="28" width="10" height="18" rx="2" fill="#ef4444" stroke="none"/><rect x="23" y="54" width="10" height="18" rx="2" fill="#ef4444" stroke="none" transform="rotate(15 28 63)"/><rect x="67" y="54" width="10" height="18" rx="2" fill="#ef4444" stroke="none" transform="rotate(-15 72 63)"/><line x1="20" y1="63" x2="80" y2="63" stroke-width="2.5" stroke-dasharray="3 3"/><circle cx="50" cy="63" r="5"/></svg>`
+            },
+            {
+                id: "rear_steering_system_fault",
+                name: "Rear wheel steering system fault",
+                nameEs: "Fallo electrónico de control de dirección trasera",
+                category: "chassis",
+                severity: "medium",
+                color: "amber",
+                description: "Anomalía de software o descalibración temporal de posición neutra del eje trasero direccional.",
+                howItWorks: "El calculador electrónico del eje trasero ha perdido la calibración del punto cero del sensor de ángulo absoluto.",
+                actionProtocol: "El calculador bloquea mecánicamente la dirección trasera en 0º (eje rígido convencional). Se puede seguir circulando con precaución.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-amber-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="35" y="20" width="30" height="60" rx="8"/><rect x="23" y="28" width="10" height="18" rx="2" fill="#f59e0b" stroke="none"/><rect x="67" y="28" width="10" height="18" rx="2" fill="#f59e0b" stroke="none"/><rect x="23" y="54" width="10" height="18" rx="2" fill="#f59e0b" stroke="none"/><rect x="67" y="54" width="10" height="18" rx="2" fill="#f59e0b" stroke="none"/><line x1="20" y1="63" x2="80" y2="63" stroke-width="2.5" stroke-dasharray="3 3"/><circle cx="50" cy="63" r="5"/></svg>`
+            },
+            {
+                id: "door_open_indicator",
+                name: "Door opening Indicator",
+                nameEs: "Indicador de apertura de puerta / maletero",
+                category: "safety",
+                severity: "medium",
+                color: "red",
+                description: "Informa que una o más puertas, capó delantero o maletero trasero no se encuentran completamente cerrados.",
+                howItWorks: "Sensores de micro-interruptor (switches) integrados en las cerraduras electromecánicas interrumpen la señal a masa si se detecta holgura.",
+                actionProtocol: "No inicie la marcha. Detenga el vehículo por completo y asegure el cierre firme de todas las aberturas.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-red-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="35" y="20" width="30" height="60" rx="8"/><path d="M35 32 l-15 -10 M35 52 l-15 10 M65 32 l15 -10 M65 52 l15 10"/></svg>`
+            },
+
+            // --- CAPTURA 140548 (CHASIS AVANZADO & TORTUGA) ---
+            {
+                id: "brake_degradation",
+                name: "Braking performance degradation",
+                nameEs: "Degradación de rendimiento de frenado mecánico",
+                category: "safety",
+                severity: "critical",
+                color: "amber",
+                description: "Señal preventiva de reducción de capacidad de respuesta del pedal de freno.",
+                howItWorks: "El freno electrónico inteligente EHB (Bosch iBooster) reporta agotamiento térmico del circuito hidráulico (fade) o pérdida de presión auxiliar de vacío.",
+                actionProtocol: "Extreme precauciones de forma inmediata. Aumente la distancia de seguridad con el resto de vehículos; necesitará presionar el pedal con mayor fuerza física.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-amber-500" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 28 a35 35 0 0 0 0 44 M78 28 a35 35 0 0 1 0 44"/><circle cx="50" cy="50" r="20"/><text x="50" y="58" font-size="24" font-weight="bold" fill="#f59e0b" stroke="none" text-anchor="middle">!</text></svg>`
+            },
+            {
+                id: "hdc_activated",
+                name: "HDC activated",
+                nameEs: "HDC Activo (Control de Descenso de Pendientes)",
+                category: "chassis",
+                severity: "low",
+                color: "green",
+                description: "El asistente electrónico de control de velocidad cuesta abajo se encuentra funcionando.",
+                howItWorks: "Frena de manera autónoma e individual cada rueda a través del módulo ABS/ESP para mantener un descenso seguro sin deslizamiento neumático, sin necesidad de pisar el freno.",
+                actionProtocol: "Informativo. Suelte los pedales y mantenga la concentración únicamente en el control de la dirección.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-emerald-500" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 40 L45 60 L85 60" stroke-width="5"/><rect x="38" y="42" width="22" height="11" rx="2" fill="#10b981" transform="rotate(33 49 47)"/><circle cx="43" cy="53" r="4.5" fill="none" stroke-width="3"/><circle cx="57" cy="62" r="4.5" fill="none" stroke-width="3"/></svg>`
+            },
+            {
+                id: "hdc_fault",
+                name: "HDC fault",
+                nameEs: "Fallo en asistente de control de descenso (HDC)",
+                category: "chassis",
+                severity: "medium",
+                color: "amber",
+                description: "Avería electrónica que inhabilita el frenado selectivo automático en bajadas.",
+                howItWorks: "Un fallo en los giroscopios de la unidad de medición inercial (IMU) o sobrecalentamiento excesivo de los actuadores de las pinzas de freno desactiva esta función.",
+                actionProtocol: "Evite transitar por pendientes empinadas off-road. Controle el descenso manualmente dosificando de forma manual el pedal de freno.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-amber-500" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 40 L45 60 L85 60" stroke-width="5"/><rect x="38" y="42" width="22" height="11" rx="2" fill="#f59e0b" transform="rotate(33 49 47)"/><circle cx="43" cy="53" r="4.5" fill="none" stroke-width="3"/><circle cx="57" cy="62" r="4.5" fill="none" stroke-width="3"/></svg>`
+            },
+            {
+                id: "tpms_fault",
+                name: "Tire pressure abnormal or tire pressure monitoring system fault",
+                nameEs: "Presión de neumáticos anormal / Fallo TPMS",
+                category: "safety",
+                severity: "medium",
+                color: "amber",
+                description: "Lectura de presión baja en uno o más neumáticos (menor a 2.0 bar / 29 PSI) o bien pérdida de señal del sensor de rueda.",
+                howItWorks: "Cada llanta cuenta con un transceptor inalámbrico RF de 433 MHz que transmite en tiempo real presión y temperatura al receptor del BCM.",
+                actionProtocol: "Reduzca de inmediato la velocidad y consulte el esquema de presiones de ruedas en la consola central multimedia para inflar al estándar (2.5 bar).",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-amber-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 25 C 22 35, 22 55, 30 65 C 34 68, 66 68, 70 65 C 78 55, 78 35, 70 25 Z"/><path d="M32 65 h36 M32 68 h36 M32 71 h36" stroke-width="1.5"/><text x="50" y="50" font-size="24" font-weight="bold" fill="#f59e0b" stroke="none" text-anchor="middle">!</text></svg>`
+            },
+            {
+                id: "lss_fault",
+                name: "LSS fault",
+                nameEs: "Fallo de mantenimiento de carril (LSS)",
+                category: "xpilot",
+                severity: "medium",
+                color: "amber",
+                description: "El asistente de mantenimiento de carril activo (LKA/LSS) se encuentra desactivado temporalmente o averiado.",
+                howItWorks: "Esto suele suceder cuando las cámaras del parabrisas se empañan o si la calibración de la dirección se desvía.",
+                actionProtocol: "Se desactiva la corrección automática de desvío del volante. Preste máxima atención al guiado manual.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-amber-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><line x1="25" y1="20" x2="25" y2="80" stroke-dasharray="6 6"/><line x1="75" y1="20" x2="75" y2="80"/><rect x="42" y="35" width="22" height="34" rx="4" stroke-width="3.5" transform="rotate(15 53 52)"/></svg>`
+            },
+            {
+                id: "turtle_mode",
+                name: "Driving power limit (Turtle Mode)",
+                nameEs: "Modo Tortuga (Potencia motriz limitada)",
+                category: "powertrain",
+                severity: "critical",
+                color: "amber",
+                description: "Límite forzoso de entrega de potencia eléctrica para salvaguardar celdas de la batería de tracción.",
+                howItWorks: "Gobernado por el BMS en tres supuestos: SoC extremadamente bajo (<3%), alta temperatura en el bloque químico de celdas (>55ºC) o fallo menor de aislamiento galvánico de alta tensión.",
+                actionProtocol: "Abandone vías de alta velocidad de inmediato. La aceleración se limitará progresivamente a menos de 50 km/h. Diríjase de inmediato a un punto de recarga rápido.",
+                iconSvg: `<svg viewBox="0 0 100 100" class="w-12 h-12 fill-none stroke-amber-500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="38"/><path d="M50 22 C 38 22, 30 30, 30 40 C 30 55, 40 65, 50 65 C 60 65, 70 55, 70 40 C 70 30, 62 22, 50 22 Z" stroke-width="3"/><path d="M50 22 C 45 12, 55 12, 50 22" stroke-width="3"/><circle cx="50" cy="40" r="1.5" fill="#f59e0b"/><circle cx="45" cy="40" r="1.5" fill="#f59e0b"/><circle cx="55" cy="40" r="1.5" fill="#f59e0b"/><path d="M25 50 C 17 50, 13 58, 20 62" stroke-width="2.5"/><path d="M75 50 C 83 50, 87 58, 80 62" stroke-width="2.5"/></svg>`
+            }
+        ];
+
+        // Referencias del DOM
+        const grid = document.getElementById("indicatorGrid");
+        const detailPanel = document.getElementById("detailPanel");
+        const searchInput = document.getElementById("searchInput");
+
+        let currentFilter = "all";
+
+        // Renderizar Cuadrícula
+        function renderGrid() {
+            grid.innerHTML = "";
+            const searchTerm = searchInput.value.toLowerCase();
+
+            const filtered = indicators.filter(ind => {
+                const matchesCategory = currentFilter === "all" || ind.category === currentFilter;
+                const matchesSearch = ind.name.toLowerCase().includes(searchTerm) || 
+                                      ind.nameEs.toLowerCase().includes(searchTerm) ||
+                                      ind.description.toLowerCase().includes(searchTerm);
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-slate-400">
+                        No se encontraron indicadores correspondientes a su búsqueda.
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(ind => {
+                const card = document.createElement("div");
+                card.className = `p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all cursor-pointer flex flex-col items-center justify-between text-center gap-3 group relative shadow-sm`;
+                
+                // Efecto hover según el nivel de severidad del testigo
+                let hoverStyle = "hover:border-slate-800 hover:shadow-md";
+                if (ind.severity === "critical") {
+                    hoverStyle = "hover:border-red-400 hover:shadow-md hover:shadow-red-50";
+                } else if (ind.severity === "medium") {
+                    hoverStyle = "hover:border-amber-400 hover:shadow-md hover:shadow-amber-50";
+                }
+                
+                card.className += ` ${hoverStyle}`;
+                card.onclick = () => selectIndicator(ind.id);
+
+                card.innerHTML = `
+                    <div class="p-2 bg-slate-50 rounded-xl flex items-center justify-center border border-slate-100 group-hover:scale-105 transition-transform duration-200">
+                        ${ind.iconSvg}
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-xs font-semibold text-slate-800 line-clamp-1">${ind.nameEs}</span>
+                        <span class="text-[10px] text-slate-400 uppercase font-medium tracking-wider mt-1">${ind.category}</span>
+                    </div>
+                    <div class="absolute top-2 right-2 h-2.5 w-2.5 rounded-full ${ind.severity === 'critical' ? 'bg-red-500' : ind.severity === 'medium' ? 'bg-amber-500' : 'bg-emerald-500'}"></div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Selección y Despliegue de Información de Testigo
+        function selectIndicator(id) {
+            const ind = indicators.find(i => i.id === id);
+            if (!ind) return;
+
+            // Determinar color de badge de severidad
+            let severityBadge = "";
+            if (ind.severity === "critical") {
+                severityBadge = `<span class="px-2.5 py-1 text-[10px] uppercase font-bold tech-font bg-red-50 text-red-600 border border-red-200 rounded-full glowing-red">CRÍTICO / PELIGRO</span>`;
+            } else if (ind.severity === "medium") {
+                severityBadge = `<span class="px-2.5 py-1 text-[10px] uppercase font-bold tech-font bg-amber-50 text-amber-600 border border-amber-200 rounded-full glowing-amber">PRECAUCIÓN / AVERÍA</span>`;
+            } else {
+                severityBadge = `<span class="px-2.5 py-1 text-[10px] uppercase font-bold tech-font bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full glowing-green">INFORMATIVO</span>`;
+            }
+
+            detailPanel.innerHTML = `
+                <!-- Cabecera de Ficha -->
+                <div class="flex items-start gap-4 pb-5 border-b border-slate-100">
+                    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-150 flex items-center justify-center shrink-0">
+                        ${ind.iconSvg}
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <h2 class="text-base font-bold tech-font text-slate-900">${ind.nameEs}</h2>
+                        <p class="text-[11px] text-slate-400 italic">${ind.name}</p>
+                        <div class="flex items-center gap-2 mt-2">
+                            ${severityBadge}
+                            <span class="px-2 py-0.5 text-[9px] font-semibold bg-slate-100 text-slate-600 rounded border border-slate-200 uppercase tracking-wider">${ind.category}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalles Técnicos del Sistema -->
+                <div class="flex flex-col gap-5 text-sm">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1 tech-font">¿Qué significa?</h3>
+                        <p class="text-slate-600 leading-relaxed text-xs md:text-sm">${ind.description}</p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-1 tech-font">El Porqué Tecnológico (Hardware & Software)</h3>
+                        <p class="text-slate-600 leading-relaxed text-xs md:text-sm bg-blue-50/50 p-3 rounded-xl border border-blue-100 text-slate-700">${ind.howItWorks}</p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-1 tech-font">Protocolo de Diagnóstico y Acción</h3>
+                        <p class="text-slate-600 leading-relaxed text-xs md:text-sm bg-amber-50/50 p-3 rounded-xl border border-amber-100 text-slate-700">${ind.actionProtocol}</p>
+                    </div>
+                </div>
+
+                <!-- Información del bus de comunicaciones -->
+                <div class="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                    <span>Módulo de Control de Red: CAN-BUS</span>
+                    <span>Prioridad de Envío: Alta</span>
+                </div>
+            `;
+        }
+
+        // Filtro por Categorías
+        function filterCategory(cat) {
+            currentFilter = cat;
+            
+            // Reestablecer estilo de pestañas
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                btn.className = "tab-btn px-4 py-2 rounded-lg text-xs md:text-sm font-semibold transition-all text-slate-500 hover:text-slate-900 hover:bg-slate-100";
+            });
+            
+            const activeTab = document.getElementById(`tab-${cat}`);
+            if (activeTab) {
+                activeTab.className = "tab-btn px-4 py-2 rounded-lg text-xs md:text-sm font-semibold transition-all bg-slate-900 text-white shadow-sm";
+            }
+
+            renderGrid();
+        }
+
+        // Evento de búsqueda
+        searchInput.addEventListener("input", renderGrid);
+
+        // Inicializar interfaz
+        window.onload = () => {
+            renderGrid();
+            // Cargar detalle del primer indicador por defecto
+            if (indicators.length > 0) {
+                selectIndicator(indicators[0].id);
+            }
+        };
+    </script>
+</body>
+</html>
